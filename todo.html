@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Task Tracker with Dates</title>
+  <link rel="stylesheet" href="todo.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>📋 Company Task Tracker </h2>
+
+  <input id="task-input" placeholder="Enter task name">
+  <input type="date" id="start-date">
+  <input type="date" id="complete-date">
+  <select id="status">
+    <option value="Pending">Pending</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Complete">Complete</option>
+  </select>
+  <button onclick="addTask()">Add Task</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>Start Date</th>
+        <th>Status</th>
+        <th>Complete Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="task-table">
+      <!-- Tasks will appear here -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function addTask() {
+    const taskName = document.getElementById("task-input").value.trim();
+    const startDate = document.getElementById("start-date").value;
+    const completeDate = document.getElementById("complete-date").value;
+    const status = document.getElementById("status").value;
+    const taskTable = document.getElementById("task-table");
+
+    if (!taskName || !startDate) {
+      alert("Please enter task name and start date.");
+      return;
+    }
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${taskName}</td>
+      <td>${startDate}</td>
+      <td>
+        <select onchange="updateCompleteDate(this)">
+          <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+          <option value="In Progress" ${status === "In Progress" ? "selected" : ""}>In Progress</option>
+          <option value="Complete" ${status === "Complete" ? "selected" : ""}>Complete</option>
+        </select>
+      </td>
+      <td class="completion-date">${status === "Complete" ? (completeDate || new Date().toISOString().split("T")[0]) : (completeDate || "-")}</td>
+      <td><button class="delete-btn" onclick="this.parentElement.parentElement.remove()">Delete</button></td>
+    `;
+
+    taskTable.appendChild(row);
+
+    // Reset inputs
+    document.getElementById("task-input").value = "";
+    document.getElementById("start-date").value = "";
+    document.getElementById("complete-date").value = "";
+    document.getElementById("status").value = "Pending";
+  }
+
+  function updateCompleteDate(selectElem) {
+    const row = selectElem.parentElement.parentElement;
+    const completeDateCell = row.querySelector(".completion-date");
+
+    if (selectElem.value === "Complete") {
+      const today = new Date().toISOString().split("T")[0];
+      completeDateCell.textContent = today;
+    } else {
+      completeDateCell.textContent = "-";
+    }
+  }
+</script>
+
+</body>
+</html>
